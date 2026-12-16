@@ -1,36 +1,35 @@
 package com.bridgelabz.addressbookapp.service;
-
 import com.bridgelabz.addressbookapp.dto.AddressBookDTO;
 import com.bridgelabz.addressbookapp.model.AddressBookData;
 import org.springframework.stereotype.Service;
-import java.util.List;
+import com.bridgelabz.addressbookapp.exceptions.AddressBookNotFoundException;
+import java.util.*;
+import java.util.concurrent.atomic.AtomicInteger;
 
 @Service
 public class AddressBookService implements IAddressBookService {
+    private final List<AddressBookData> records = new ArrayList<>();
+    private final AtomicInteger nextId = new AtomicInteger(1);
 
-    @Override
-    public List<AddressBookData> getAll() {
-        return List.of();
+    @Override public synchronized List<AddressBookData> getAll() { return List.copyOf(records); }
+    @Override public synchronized AddressBookData getById(int id) {
+        return records.stream().filter(item -> item.getId() == id).findFirst()
+            .orElseThrow(() -> new AddressBookNotFoundException(id));
     }
-
-    @Override
-    public AddressBookData getById(int id) {
-        return new AddressBookData(id,
-                new AddressBookDTO("Lisa", "Mumbai", "9876543210"));
+    @Override public synchronized AddressBookData create(AddressBookDTO dto) {
+        AddressBookData item = new AddressBookData(nextId.getAndIncrement(), dto);
+        records.add(item);
+        return item;
     }
-
-    @Override
-    public AddressBookData create(AddressBookDTO dto) {
-        return new AddressBookData(1, dto);
+    @Override public synchronized AddressBookData update(int id, AddressBookDTO dto) {
+        AddressBookData current = getById(id);
+        current.setName(dto.getName());
+        current.setCity(dto.getCity());
+        current.setPhone(dto.getPhone());
+        return current;
     }
-
-    @Override
-    public AddressBookData update(int id, AddressBookDTO dto) {
-        return new AddressBookData(id, dto);
-    }
-
-    @Override
-    public void delete(int id) {
-        // Storage and deletion will be implemented in UC5.
+    @Override public synchronized void delete(int id) {
+        AddressBookData current = getById(id);
+        records.remove(current);
     }
 }

@@ -6,6 +6,7 @@ public class AddressBookDTO {
     @NotBlank(message = "City is required")
     private String city;
     @NotBlank(message = "Phone is required")
+    @Pattern(regexp = "[0-9]{10}", message = "Phone must contain 10 digits")
     private String phone;
     public AddressBookDTO() { }
     public AddressBookDTO(String name, String city, String phone) { this.name = name;

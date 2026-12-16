@@ -1,48 +1,17 @@
 package com.bridgelabz.addressbookapp.controller;
-
-import org.springframework.http.HttpStatus;
+import com.bridgelabz.addressbookapp.dto.AddressBookDTO;
+import com.bridgelabz.addressbookapp.dto.ResponseDTO;
+import com.bridgelabz.addressbookapp.model.AddressBookData;
+import jakarta.validation.Valid;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
-
-import java.util.Map;
-
+import java.util.*;
 @RestController
 @RequestMapping("/addressbookservice")
 public class AddressBookController {
-
-    @GetMapping("/")
-    public ResponseEntity<?> getContacts() {
-        return ResponseEntity.ok(
-                Map.of("message", "GET Address Book contacts"));
-    }
-
-    @GetMapping("/get/{id}")
-    public ResponseEntity<?> getContact(@PathVariable int id) {
-        return ResponseEntity.ok(
-                Map.of("message", "GET contact", "id", id));
-    }
-
-    @PostMapping("/create")
-    public ResponseEntity<?> createContact(
-            @RequestBody Map<String, Object> contact) {
-        return ResponseEntity.status(HttpStatus.CREATED)
-                .body(Map.of("message", "Contact received",
-                             "data", contact));
-    }
-
-    @PutMapping("/update/{id}")
-    public ResponseEntity<?> updateContact(
-            @PathVariable int id,
-            @RequestBody Map<String, Object> contact) {
-        return ResponseEntity.ok(
-                Map.of("message", "Update request received",
-                       "id", id, "data", contact));
-    }
-
-    @DeleteMapping("/delete/{id}")
-    public ResponseEntity<?> deleteContact(@PathVariable int id) {
-        return ResponseEntity.ok(
-                Map.of("message", "Delete request received",
-                       "id", id));
-    }
+    @GetMapping({"", "/"}) public ResponseEntity<ResponseDTO> all() { return ResponseEntity.ok(new ResponseDTO("No records yet", List.of())); }
+    @GetMapping("/get/{id}") public ResponseEntity<ResponseDTO> byId(@PathVariable int id) { return ResponseEntity.ok(new ResponseDTO("Example", new AddressBookData(id, new AddressBookDTO("Lisa", "Mumbai", "9876543210")))); }
+    @PostMapping("/create") public ResponseEntity<ResponseDTO> create(@Valid @RequestBody AddressBookDTO input) { return ResponseEntity.status(201).body(new ResponseDTO("Created example", new AddressBookData(1, input))); }
+    @PutMapping("/update/{id}") public ResponseEntity<ResponseDTO> update(@PathVariable int id, @Valid @RequestBody AddressBookDTO input) { return ResponseEntity.ok(new ResponseDTO("Updated example", new AddressBookData(id, input))); }
+    @DeleteMapping("/delete/{id}") public ResponseEntity<ResponseDTO> delete(@PathVariable int id) { return ResponseEntity.ok(new ResponseDTO("Deleted example", id)); }
 }
